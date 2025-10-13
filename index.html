@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мое портфолио</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <canvas id="backgroundCanvas"></canvas>
+
+    <header>
+        <div class="container fade-in">
+            <h1>Привет, я Никита</h1>
+            <p>Добро пожаловать на страничку с моим портфолио</p>
+        </div>
+    </header>
+
+    <section class="about container fade-in">
+        <h2>Обо мне</h2>
+        <p>Я первокурсник вышки. До этого учился в обычной школе города Курск. Люблю спать, играть в компьютер, а еще сдвать ДЗ за секунду до дедлайна.</p>
+    </section>
+
+    <section class="skills container fade-in">
+        <h2>Мои навыки</h2>
+        <ul class="skill-list">
+            <li>Прокрастинация</li>
+            <li>Ничегонеделание</li>
+            <li>Дуракаваляние</li>
+        </ul>
+    </section>
+
+    <section class="experience container fade-in">
+        <h2>Опыт</h2>
+        <div class="cards">
+            <div class="card">
+                <h3>Немного знаю Python</h3>
+                <p>Закончил Лицей Академии Яндекса, написал парочку проектов</p>
+            </div>
+            <div class="card">
+                <h3>Немного умею в ML</h3>
+                <p>Написал простенькую сверточную нейронку с этапом сегментации</p>
+            </div>
+            <div class="card">
+                <h3>Немного умею в 3D</h3>
+                <p>Участвовал в разных чемпионатах, кое-где даже выиграл</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="achievements container fade-in">
+        <h2>Мои достижения</h2>
+        <div class="cards">
+            <div class="card">
+                <h3>Сдал ЕГЭ по инфоматике на 100</h3>
+                <p>Как-то случайно вышло</p>
+            </div>
+            <div class="card">
+                <h3>Один раз выиграл 100К рублей</h3>
+                <p>До сих пор в шоке</p>
+            </div>
+            <div class="card">
+                <h3>Поступил в вышку</h3>
+                <p>Что я здесь делаю?</p>
+            </div>
+        </div>
+    </section>
+
+    <button id="scrollTopBtn" title="Наверх">↑</button>
+
+    <footer>
+        <div class="container">
+            <p> А еще я очень хочу печенек :-(</p>
+        </div>
+    </footer>
+
+    <script>
+        // Анимация появления при скролле
+        const faders = document.querySelectorAll('.fade-in');
+        const appearOptions = { threshold: 0.2, rootMargin: "0px 0px -50px 0px" };
+        const appearOnScroll = new IntersectionObserver(function(entries, appearOnScroll) {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('appear');
+                appearOnScroll.unobserve(entry.target);
+            });
+        }, appearOptions);
+        faders.forEach(fader => appearOnScroll.observe(fader));
+
+        // Кнопка "Наверх"
+        const scrollTopBtn = document.getElementById("scrollTopBtn");
+        window.onscroll = function() {
+            scrollTopBtn.style.display = (document.body.scrollTop > 300 || document.documentElement.scrollTop > 300) ? "block" : "none";
+        };
+        scrollTopBtn.onclick = function() { window.scrollTo({ top: 0, behavior: 'smooth' }); };
+
+        // Фоновые частицы и светящиеся линии
+        const canvas = document.getElementById('backgroundCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let lines = [];
+        const particleColors = ['#1e3a8a', '#2563eb', '#3b82f6', '#60a5fa'];
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.radius = Math.random() * 2 + 1;
+                this.dx = (Math.random() - 0.5) * 0.5;
+                this.dy = (Math.random() - 0.5) * 0.5;
+                this.color = particleColors[Math.floor(Math.random() * particleColors.length)];
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+            update() {
+                this.x += this.dx;
+                this.y += this.dy;
+                if (this.x < 0 || this.x > canvas.width) this.dx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.dy *= -1;
+                this.draw();
+            }
+        }
+
+        class Line {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.length = Math.random() * 100 + 50;
+                this.dx = (Math.random() - 0.5) * 0.3;
+                this.dy = (Math.random() - 0.5) * 0.3;
+                this.color = 'rgba(59, 130, 246, 0.2)';
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x + this.length, this.y);
+                ctx.strokeStyle = this.color;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            }
+            update() {
+                this.x += this.dx;
+                this.y += this.dy;
+                if (this.x < -this.length || this.x > canvas.width) this.dx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.dy *= -1;
+                this.draw();
+            }
+        }
+
+        function initBackground() {
+            particles = [];
+            lines = [];
+            for (let i = 0; i < 120; i++) particles.push(new Particle());
+            for (let i = 0; i < 30; i++) lines.push(new Line());
+        }
+
+        function animateBackground() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => p.update());
+            lines.forEach(l => l.update());
+            requestAnimationFrame(animateBackground);
+        }
+
+        initBackground();
+        animateBackground();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            initBackground();
+        });
+    </script>
+</body>
+</html>
